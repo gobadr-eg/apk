@@ -12,6 +12,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Download APKs
         run: |
           set -euo pipefail
@@ -30,6 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create v1.0-a40c8ac dist/GoBadr-customer-arm64.apk dist/GoBadr-driver-arm64.apk dist/GoBadr-admin-arm64.apk \
+            --repo gobadr-eg/apk \
             --title "GoBadr APKs v1.0 (a40c8ac)" \
             --notes "Android builds from badr-delivery commit a40c8ac." \
-            --latest || gh release upload v1.0-a40c8ac dist/*.apk --clobber
+            --latest || gh release upload v1.0-a40c8ac dist/*.apk --repo gobadr-eg/apk --clobber
