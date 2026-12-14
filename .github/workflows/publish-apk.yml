@@ -2,8 +2,13 @@ name: publish-apk
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+      title:
+        description: Release title
+        required: true
 
 permissions:
   contents: write
@@ -30,9 +35,11 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
         run: |
-          gh release create v1.0-a40c8ac dist/GoBadr-customer-arm64.apk dist/GoBadr-driver-arm64.apk dist/GoBadr-admin-arm64.apk \
+          gh release create "$TAG" dist/GoBadr-customer-arm64.apk dist/GoBadr-driver-arm64.apk dist/GoBadr-admin-arm64.apk \
             --repo gobadr-eg/apk \
-            --title "GoBadr APKs v1.0 (a40c8ac)" \
-            --notes "Android builds from badr-delivery commit a40c8ac." \
-            --latest || gh release upload v1.0-a40c8ac dist/*.apk --repo gobadr-eg/apk --clobber
+            --title "$TITLE" \
+            --notes "Android builds from badr-delivery main." \
+            --latest || gh release upload "$TAG" dist/*.apk --repo gobadr-eg/apk --clobber
