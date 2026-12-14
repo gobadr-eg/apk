@@ -14,10 +14,15 @@ jobs:
     steps:
       - name: Download APKs
         run: |
+          set -euo pipefail
           mkdir -p dist
-          curl -fsSL --retry 3 -o dist/GoBadr-customer-arm64.apk https://gobadr.onrender.com/downloads/GoBadr-customer-arm64.apk
-          curl -fsSL --retry 3 -o dist/GoBadr-driver-arm64.apk https://gobadr.onrender.com/downloads/GoBadr-driver-arm64.apk
-          curl -fsSL --retry 3 -o dist/GoBadr-admin-arm64.apk https://gobadr.onrender.com/downloads/GoBadr-admin-arm64.apk
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+          for n in customer driver admin; do
+            url="https://gobadr.onrender.com/downloads/GoBadr-$n-arm64.apk"
+            code=$(curl -A "$UA" -L -sS -o "dist/GoBadr-$n-arm64.apk" -w '%{http_code}' "$url" || true)
+            echo "$n -> HTTP $code"
+            test "$code" = "200" || { echo "download failed: $n"; exit 1; }
+          done
           sha256sum dist/*.apk
 
       - name: Publish release
